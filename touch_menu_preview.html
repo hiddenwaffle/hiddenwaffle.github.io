@@ -35,6 +35,7 @@ body { position: fixed; inset: 0; touch-action: none; -webkit-user-select: none;
   <defs>
     <linearGradient id="aimFrame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2267f"/><stop offset="0.55" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>
     <linearGradient id="aimFrameBack" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#f2267f"/><stop offset="0.55" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>
+    <linearGradient id="raisedLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2aa8d4"/><stop offset="1" stop-color="#1e5367"/></linearGradient>
     <linearGradient id="foeMark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff7a1f"/></linearGradient>
     <clipPath id="stageClip"><rect x="0" y="0" width="402" height="681"/></clipPath>
   </defs>
@@ -45,6 +46,8 @@ body { position: fixed; inset: 0; touch-action: none; -webkit-user-select: none;
 'use strict';
 // A stand-in for the game's two menus on a phone, to try two ways a finger could work them. The shapes and
 // sizes are the game's at an iPhone's Safari size (402 by 681), scaled to the screen; the words are stand-ins.
+// The fight is laid out as phones show it since 7 Nov: the turn queue a column left of the list, a line per
+// member along the foot, the fighters in two columns.
 //   Today: a finger drags the cursor from row to row and it stays where it was let go; a row is chosen only
 //   when let go on the row it pressed.
 //   Proposed: the band and glove rest on the remembered row. A finger shows the band on the row it pressed;
@@ -237,7 +240,7 @@ function resetPopup() {
 function resetFight() {
   F = {
     team: [{ gu: 150, guMax: 150, sp: 10, spMax: 10 }, { gu: 140, guMax: 140, sp: 10, spMax: 10 }, { gu: 120, guMax: 180, sp: 35, spMax: 35 }],
-    foes: [{ name: 'The Paper Clerk A', x: 237, y: 331, hitAt: -1 }, { name: 'The Paper Clerk B', x: 137, y: 311, hitAt: -1 }],
+    foes: [{ name: 'The Paper Clerk A', x: 88, y: 258, hitAt: -1 }, { name: 'The Paper Clerk B', x: 90, y: 200, hitAt: -1 }],
     pockets: { biscuit: 10, soda: 2, feather: 1 },
     turn: 0,
     stack: [{ page: 'command', index: 0 }],
@@ -594,30 +597,38 @@ function renderPopup(g) {
 }
 
 // ---------------------------------------------------------------- the fight
-const FT = { X0: 85.4, RIGHT: 393.7, FOOT: 559, lean: 31.2, k: 1.041, rowH: 45.8, lastFoot: 549.1 };
+const FT = { X0: 89.6, RIGHT: 393.7, FOOT: 529.8, lean: 31.2, k: 1.041, rowH: 45.8, lastFoot: 520.1 };
 
 function drawStreet(g) {
   el(g, 'rect', { x: 0, y: 0, width: 402, height: 681, fill: '#000' });
   el(g, 'rect', { x: 0, y: 0, width: 402, height: 663, fill: '#d8d2c2' });
-  el(g, 'rect', { x: 0, y: 0, width: 402, height: 62, fill: '#b9ae98' });
-  el(g, 'rect', { x: 0, y: 60, width: 48, height: 300, fill: '#c9c4b6', stroke: '#8f8a7e', 'stroke-width': 1.5 });
-  el(g, 'rect', { x: 212, y: 82, width: 190, height: 520, fill: '#c3c0b8', stroke: '#6f6b63', 'stroke-width': 1.5 });
-  el(g, 'path', { d: 'M196,92 L402,72 L402,98 L196,110 Z', fill: '#5b6068', stroke: INK, 'stroke-width': 1.5 });
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) {
-    const wx = 240 + c * 92, wy = 120 + r * 96;
-    el(g, 'rect', { x: wx, y: wy, width: 40, height: 46, fill: '#3a3f4a', stroke: '#f2efe8', 'stroke-width': 4 });
-    el(g, 'rect', { x: wx - 6, y: wy + 50, width: 52, height: 5, fill: '#f2efe8', stroke: '#6f6b63', 'stroke-width': 1 });
+  // The back wall, its courses of brick.
+  el(g, 'rect', { x: 0, y: 0, width: 402, height: 100, fill: '#b9ae98' });
+  for (let r = 0; r < 4; r++) el(g, 'rect', { x: 0, y: 22 + r * 24, width: 402, height: 1.2, fill: '#9d927d' });
+  el(g, 'rect', { x: 0, y: 42, width: 46, height: 300, fill: '#c9c4b6', stroke: '#6f6b63', 'stroke-width': 1.5 });
+  // The washing line across the lane.
+  el(g, 'path', { d: 'M46,58 Q125,72 205,58', fill: 'none', stroke: INK, 'stroke-width': 1.2 });
+  el(g, 'rect', { x: 75, y: 63, width: 25, height: 40, fill: '#f2efe8', stroke: INK, 'stroke-width': 1.2 });
+  el(g, 'rect', { x: 124, y: 66, width: 18, height: 26, fill: '#c9502f', stroke: INK, 'stroke-width': 1.2 });
+  el(g, 'rect', { x: 160, y: 64, width: 18, height: 26, fill: '#f2efe8', stroke: INK, 'stroke-width': 1.2 });
+  // The house on the right: a roof, windows with balconies, a red window and a red door.
+  el(g, 'rect', { x: 205, y: 74, width: 197, height: 252, fill: '#c3c0b8', stroke: '#6f6b63', 'stroke-width': 1.5 });
+  el(g, 'path', { d: 'M196,80 L402,56 L402,82 L200,84 Z', fill: '#5b6068', stroke: INK, 'stroke-width': 1.5 });
+  el(g, 'path', { d: 'M328,128 L402,112 L402,140 L332,142 Z', fill: '#5b6068', stroke: INK, 'stroke-width': 1.5 });
+  for (const [wx, wy] of [[236, 92], [236, 162], [298, 92], [298, 162], [360, 162]]) {
+    el(g, 'rect', { x: wx, y: wy, width: 38, height: 40, fill: '#3a3f4a', stroke: '#f2efe8', 'stroke-width': 4 });
+    el(g, 'rect', { x: wx - 6, y: wy + 44, width: 50, height: 5, fill: '#f2efe8', stroke: '#6f6b63', 'stroke-width': 1 });
   }
-  el(g, 'rect', { x: 270, y: 470, width: 38, height: 66, fill: '#c9502f', stroke: INK, 'stroke-width': 1.5 });
-  el(g, 'rect', { x: 0, y: 360, width: 110, height: 200, fill: '#b5b0a4', stroke: '#6f6b63', 'stroke-width': 1.5 });
+  el(g, 'rect', { x: 232, y: 229, width: 46, height: 52, fill: '#c9502f', stroke: INK, 'stroke-width': 1.5 });
+  el(g, 'rect', { x: 302, y: 230, width: 36, height: 70, fill: '#c9502f', stroke: INK, 'stroke-width': 1.5 });
+  // Low roofs in front, behind the list.
+  el(g, 'rect', { x: 0, y: 330, width: 402, height: 200, fill: '#b5b0a4', stroke: '#6f6b63', 'stroke-width': 1.5 });
+  el(g, 'rect', { x: 74, y: 318, width: 52, height: 30, fill: '#9c9a94', stroke: INK, 'stroke-width': 1.5 });
+  for (let r = 0; r < 3; r++) el(g, 'rect', { x: 0, y: 372 + r * 52, width: 402, height: 4, fill: '#8f8a7e' });
   for (let i = 0; i < 40; i++) {
     const r = seeded(i + 3);
-    el(g, 'circle', { cx: 50 + r() * 160, cy: 200 + r() * 360, r: 1.2 + r(), fill: '#a8a294' });
+    el(g, 'circle', { cx: 50 + r() * 150, cy: 105 + r() * 215, r: 1.2 + r(), fill: '#a8a294' });
   }
-  el(g, 'path', { d: 'M48,66 Q130,92 212,74', fill: 'none', stroke: INK, 'stroke-width': 1.2 });
-  el(g, 'rect', { x: 70, y: 70, width: 22, height: 34, fill: '#f2efe8', stroke: '#6f6b63', 'stroke-width': 1 });
-  el(g, 'rect', { x: 118, y: 80, width: 16, height: 24, fill: '#c9502f', stroke: '#6f6b63', 'stroke-width': 1 });
-  el(g, 'rect', { x: 150, y: 76, width: 18, height: 26, fill: '#f2efe8', stroke: '#6f6b63', 'stroke-width': 1 });
 }
 
 function brackets(g, x, y, w, h, len, stroke) {
@@ -627,28 +638,19 @@ function brackets(g, x, y, w, h, len, stroke) {
 }
 
 function drawFightField(g, list, shown, now) {
-  // The turn strip, a key cap and a stand-in Pause.
-  el(g, 'rect', { x: 10, y: 10, width: 246, height: 60, fill: INK });
-  el(g, 'rect', { x: 7, y: 7, width: 246, height: 60, fill: BOX, stroke: INK, 'stroke-width': 2.6 });
-  for (let i = 0; i < 6; i++) {
-    const tx = 13 + i * 39.6, who = (F.turn + i) % 3;
-    el(g, 'rect', { x: tx, y: 12, width: 35, height: 35, fill: WHITE, stroke: i === 0 ? '#f0b400' : INK, 'stroke-width': i === 0 ? 2.4 : 1.4 });
-    const cp = el(g, 'clipPath', { id: `tc${i}` });
-    el(cp, 'rect', { x: tx, y: 12, width: 35, height: 35 });
-    face(el(g, 'g', { 'clip-path': `url(#tc${i})` }), tx + 21, 12 + 21, 19, MEMBERS[who].colors, { line: 1.2 });
-  }
-  el(g, 'rect', { x: 13, y: 52, width: 234, height: 10, fill: CYAN, stroke: INK, 'stroke-width': 1.2 });
-  el(g, 'rect', { x: 270, y: 21, width: 22, height: 24, rx: 3, fill: PAPER, stroke: INK, 'stroke-width': 1.6 });
-  text(g, 'Q', { x: 281, y: 33 + 7, 'text-anchor': 'middle', 'font-family': OSWALD, 'font-weight': 700, 'font-size': 17, fill: INK });
-  el(g, 'polygon', { points: poly([308, 13, 392, 13, 382, 56, 298, 56].map((v, i) => v + 4)), fill: INK });
-  el(g, 'polygon', { points: poly([308, 13, 392, 13, 382, 56, 298, 56]), fill: YELLOW, stroke: INK, 'stroke-width': 2.6 });
-  text(g, 'WAIT', { x: 345, y: 34.5 + 24 * 0.37, 'text-anchor': 'middle', 'font-family': BANGERS, 'font-size': 24, 'letter-spacing': 1.2, fill: INK });
-  // The party on the field, the one whose turn it is marked.
-  const spots = [[182.7, 192.3], [108.3, 131], [182.4, 126.2]];
+  // A key cap and a stand-in Pause; the turn queue is no longer across the top.
+  el(g, 'rect', { x: 273.5, y: 22, width: 22, height: 24, rx: 3, fill: PAPER, stroke: INK, 'stroke-width': 1.6 });
+  text(g, 'Q', { x: 284.5, y: 34 + 7, 'text-anchor': 'middle', 'font-family': OSWALD, 'font-weight': 700, 'font-size': 17, fill: INK });
+  const pause = [306, 6, 392, 6, 383, 54.6, 300.7, 54.6];
+  el(g, 'polygon', { points: poly(pause.map((v) => v + 4)), fill: INK });
+  el(g, 'polygon', { points: poly(pause), fill: YELLOW, stroke: INK, 'stroke-width': 2.6 });
+  text(g, 'WAIT', { x: 342, y: 30.3 + 24 * 0.37, 'text-anchor': 'middle', 'font-family': BANGERS, 'font-size': 24, 'letter-spacing': 1.2, fill: INK });
+  // The party on the field, in a column right of the foes', the one whose turn it is marked.
+  const spots = [[176, 243], [175, 175], [312, 300]];
   spots.forEach(([x, y], i) => {
     el(g, 'ellipse', { cx: x, cy: y + 26, rx: 20, ry: 6, fill: INK, 'fill-opacity': 0.18 });
     face(g, x, y, 22, MEMBERS[i].colors, { line: 2 });
-    if (i === F.turn) brackets(g, x - 29, y - 31, 58, 64, 12, '#5ec8f0');
+    if (i === F.turn) brackets(g, x - 30, y - 23, 62, 62, 12, '#5ec8f0');
   });
   // The foes; the one a target row names is marked.
   const marked = list.target ? list.rows[shown]?.foe : undefined;
@@ -667,42 +669,66 @@ function drawFightField(g, list, shown, now) {
       el(fg, 'circle', { cx: foe.x + ex - 1.5, cy: foe.y + 3, r: 2.4, fill: INK });
     }
     if (marked === i) {
-      brackets(fg, foe.x - 34, foe.y - 40, 68, 74, 14, INK);
-      brackets(fg, foe.x - 34, foe.y - 40, 68, 74, 14, 'url(#foeMark)');
+      brackets(fg, foe.x - 36, foe.y - 30, 72, 76, 14, INK);
+      brackets(fg, foe.x - 36, foe.y - 30, 72, 76, 14, 'url(#foeMark)');
     }
     foe.el = fg;
   });
 }
 
-function drawFightCards(g, list, shown) {
-  // The cyan strip of the party's cards along the foot.
-  el(g, 'rect', { x: 0, y: 563, width: 402, height: 98, fill: CYAN });
-  el(g, 'path', { d: benDay({ x: 0, y: 563, w: 402, h: 98 }, 8, [0, 661], [402, 563]), fill: '#7ad4f1', 'fill-opacity': 0.9 });
-  el(g, 'rect', { x: 0, y: 560, width: 402, height: 3, fill: INK });
-  el(g, 'rect', { x: 0, y: 661, width: 402, height: 2, fill: INK });
+// The turn queue: a column standing left of the list, the current turn at the top with a yellow frame, its meter beside the faces.
+function drawQueue(g) {
+  const x = 1.7, y = 347, w = 55.8, h = 184, d = 3.5;
+  el(g, 'rect', { x: x + d, y: y + d, width: w, height: h, fill: INK });
+  el(g, 'rect', { x, y, width: w, height: h, fill: INK });
+  for (let i = 0; i < 5; i++) {
+    const cy = 351 + i * 35.7, who = (F.turn + i) % 3, now = i === 0;
+    el(g, 'rect', { x: 4.7, y: cy, width: 37, height: 34, fill: BOX });
+    el(g, 'rect', { x: 6, y: cy + 1.3, width: 34.4, height: 31.4, fill: now ? YELLOW : CYAN });
+    el(g, 'rect', { x: now ? 8.4 : 7.4, y: cy + (now ? 3.7 : 2.7), width: now ? 29.6 : 31.6, height: now ? 26.6 : 28.6, fill: INK });
+    const cp = el(g, 'clipPath', { id: `qc${i}` });
+    el(cp, 'rect', { x: 10, y: cy + 4.5, width: 27, height: 25 });
+    el(g, 'rect', { x: 10, y: cy + 4.5, width: 27, height: 25, fill: WHITE });
+    face(el(g, 'g', { 'clip-path': `url(#qc${i})` }), 26, cy + 19, 15, MEMBERS[who].colors, { line: 1 });
+    if (now) for (const [ty, dir] of [[cy - 3.4, 1], [cy + 37.4, -1]]) el(g, 'polygon', { points: poly([18.5, ty, 28, ty, 23.25, ty + dir * 5]), fill: YELLOW, stroke: INK, 'stroke-width': 1.2 });
+  }
+  el(g, 'rect', { x: 42.7, y: 351.7, width: 12.3, height: 175.6, fill: PAPER });
+  el(g, 'rect', { x: 45, y: 355.3, width: 8, height: 170, fill: CYAN });
+}
+
+// The party's lines along the foot: an ink rule, the cyan strip with its dots, a line per member. The acting member's
+// line stands up off the page, a little higher, with light cyan corners.
+function drawFightLines(g, list, shown) {
+  el(g, 'rect', { x: 0, y: 530.7, width: 402, height: 3, fill: INK });
+  el(g, 'rect', { x: 0, y: 533.7, width: 402, height: 129.3, fill: CYAN });
+  el(g, 'path', { d: benDay({ x: 0, y: 533.7, w: 402, h: 129.3 }, 8, [0, 663], [402, 533.7]), fill: '#7ad4f1', 'fill-opacity': 0.9 });
   const aimed = list.ally ? list.rows[shown]?.member : undefined;
   F.team.forEach((m, i) => {
-    const x = 10.5 + i * 130.2, y = 588, w = 112, h = 60;
+    const up = i === F.turn, S = up ? 4.5 : 3;
+    const x = 7, w = 387.7, h = 34.9, y = 543.5 + i * 38.6 - (up ? 4 : 0);
     const c = el(g, 'g');
-    if (i === F.turn) el(c, 'rect', { x: x - 6, y: y - 14, width: w + 12, height: h + 18, fill: '#bfeafa', stroke: INK, 'stroke-width': 1.5 });
-    if (aimed === i) {
-      el(c, 'rect', { x: x - 5, y: y - 13, width: w + 10, height: h + 16, fill: 'none', stroke: 'url(#aimFrame)', 'stroke-width': 4.5 });
+    el(c, 'rect', { x: x + S, y: y + S, width: w, height: h, fill: INK });
+    el(c, 'rect', { x, y, width: w, height: h, fill: INK });
+    el(c, 'rect', { x: x + 2.6, y: y + 2.6, width: w - 5.2, height: h - 5.2, fill: up ? 'url(#raisedLine)' : BOX });
+    if (up) {
+      el(c, 'rect', { x: x + 2.6, y: y + 2.6, width: 78.4, height: h - 5.2, fill: BOX });
+      for (const [cx, cy, sx, sy] of [[x - 4, y - 4, 1, 1], [x + w + 4, y - 4, -1, 1], [x - 4, y + h + 4, 1, -1], [x + w + 4, y + h + 4, -1, -1]]) {
+        const dd = `M${cx},${cy + sy * 10}V${cy}H${cx + sx * 34}`;
+        el(c, 'path', { d: dd, fill: 'none', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'miter' });
+        el(c, 'path', { d: dd, fill: 'none', stroke: '#c2e5f1', 'stroke-width': 3.5, 'stroke-linejoin': 'miter' });
+      }
     }
-    el(c, 'rect', { x: x + 4, y: y + 4, width: w, height: h, fill: INK });
-    el(c, 'rect', { x: x + 1.5, y: y + 1.5, width: w - 3, height: h - 3, fill: BOX, stroke: INK, 'stroke-width': 3 });
-    const t = tab(c, MEMBERS[i].name, { x: x + 6, y: y - 15, size: 19, h: 25, u: 14, ink: i === F.turn ? 'cyan' : 'ink' });
-    const pX = x + 6 + t.w + 3;
-    el(c, 'rect', { x: pX, y: y - 15, width: 26, height: 25, fill: WHITE, stroke: INK, 'stroke-width': 1.5 });
-    const cp = el(c, 'clipPath', { id: `bc${i}` });
-    el(cp, 'rect', { x: pX, y: y - 15, width: 26, height: 25 });
-    face(el(c, 'g', { 'clip-path': `url(#bc${i})` }), pX + 16, y - 15 + 16, 14, MEMBERS[i].colors, { line: 1 });
-    for (const [j, s] of [[0, 'gu'], [1, 'sp']]) {
-      const by = y + 10 + j * 24, bx = x + 9, bw = w - 18, bh = 19;
-      el(c, 'rect', { x: bx, y: by, width: bw, height: bh, fill: s === 'gu' ? PINK : GAUGE_YELLOW, stroke: INK, 'stroke-width': 2 });
-      el(c, 'path', { d: benDay({ x: bx, y: by, w: bw, h: bh }, 6, [bx + bw, by], [bx, by + bh]), fill: WHITE, 'fill-opacity': 0.3 });
-      const lab = s === 'gu' ? 'GU' : 'Spark';
-      text(c, lab, { x: bx + 5, y: by + bh / 2 + 17 * 0.39, 'font-family': OSWALD, 'font-weight': 700, 'font-size': 17, fill: s === 'gu' ? PAPER : INK, stroke: s === 'gu' ? INK : PAPER, 'stroke-width': 2.4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' });
-      text(c, s === 'gu' ? `${m.gu}/${m.guMax}` : `${m.sp}`, { x: bx + bw - 5, y: by + bh / 2 + 17 * 0.39, 'text-anchor': 'end', 'font-family': OSWALD, 'font-weight': 700, 'font-size': 17, fill: s === 'gu' ? PAPER : INK, stroke: s === 'gu' ? INK : PAPER, 'stroke-width': 2.4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' });
+    if (aimed === i) el(c, 'rect', { x: x - 2.5, y: y - 2.5, width: w + 5, height: h + 5, fill: 'none', stroke: 'url(#aimFrame)', 'stroke-width': 4.5 });
+    tab(c, MEMBERS[i].name, { x: x + 6.7, y: y + 3.9, size: 18, h: 27.3, u: 13, ink: up ? 'cyan' : 'ink', keyline: true });
+    for (const [s, bx, bw, word] of [['gu', 88, 195, 'Gusto'], ['sp', 287.7, 101.3, 'Spark']]) {
+      const by = y + 3.9, bh = 27.3, v = m[s], max = m[s + 'Max'], fw = (bw * v) / max;
+      el(c, 'rect', { x: bx, y: by, width: bw, height: bh, fill: PAPER_DARK });
+      el(c, 'rect', { x: bx, y: by, width: fw, height: bh, fill: s === 'gu' ? '#dd2575' : '#e8c03c' });
+      el(c, 'path', { d: benDay({ x: bx, y: by, w: fw, h: bh }, 6.5, [bx + fw, by], [bx, by + bh]), fill: WHITE, 'fill-opacity': 0.28 });
+      el(c, 'rect', { x: bx + 0.65, y: by + 0.65, width: bw - 1.3, height: bh - 1.3, fill: 'none', stroke: INK, 'stroke-width': 1.3 });
+      const words = { y: by + bh / 2 + 19 * 0.37, 'font-family': OSWALD, 'font-weight': 700, 'font-size': 19, fill: PAPER, stroke: INK, 'stroke-width': 2.4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' };
+      text(c, word, { ...words, x: bx + 6.8 });
+      text(c, s === 'gu' ? `${v}\u200a/\u200a${max}` : `${v}`, { ...words, x: bx + bw - 6.8, 'text-anchor': 'end' });
     }
   });
 }
@@ -796,7 +822,8 @@ function renderFight(g, now) {
   const shown = shownRow();
   drawStreet(g);
   drawFightField(g, list, shown, now);
-  drawFightCards(g, list, shown);
+  drawFightLines(g, list, shown);
+  drawQueue(g);
   drawFightPanel(g, list, e);
 }
 
