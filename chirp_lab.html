@@ -115,7 +115,7 @@ legend { font-size: 12px; color: var(--muted); margin-bottom: 6px; padding: 0; }
 
   <section aria-labelledby="voices-h" style="display:grid;gap:10px">
     <h2 id="voices-h">Voices</h2>
-    <p class="note">Game timing types the line in the game's 1/60 s steps and chirps on every second letter at the audio clock's "now". Even spacing puts the same chirps exactly two letters apart on the audio clock.</p>
+    <p class="note">Each types the line in the game's 1/60 s steps and chirps on every second letter. Old game timing starts each chirp at the audio clock's "now", as the game did until today. New game timing places each after the last by the time between their letters, as the game does now. Even spacing puts them exactly two letters apart.</p>
     <div id="voices"></div>
   </section>
 
@@ -170,7 +170,7 @@ legend { font-size: 12px; color: var(--muted); margin-bottom: 6px; padding: 0; }
     who.append(hz, names);
     const buttons = document.createElement('div');
     buttons.className = 'row';
-    for (const [mode, label] of [['one', 'Chirp'], ['game', 'Game timing'], ['even', 'Even spacing']]) {
+    for (const [mode, label] of [['one', 'Chirp'], ['game', 'Old game timing'], ['fixed', 'New game timing'], ['even', 'Even spacing']]) {
       const b = document.createElement('button');
       b.type = 'button';
       b.id = `v-${v.pitch}-${mode}`;
@@ -230,7 +230,9 @@ legend { font-size: 12px; color: var(--muted); margin-bottom: 6px; padding: 0; }
     pill.className = `pill ${st === 'running' ? 'ok' : 'warn'}`;
     $('rate').textContent = `${ctx.sampleRate.toLocaleString('en-US')} Hz${fellBack ? ' (fallback)' : ''}`;
     $('base').textContent = typeof ctx.baseLatency === 'number' ? ms(ctx.baseLatency) : 'not reported';
-    $('outlat').textContent = typeof ctx.outputLatency === 'number' ? ms(ctx.outputLatency) : 'not reported';
+    // Not read: in Firefox, asking for outputLatency as a context starts hung the tab and every tab's sound for minutes
+    // (15 Nov). The game never asks for it.
+    $('outlat').textContent = 'not read';
   }
 
   // How far the audio clock jumps between readings, and the frame rate, over 1.5 s.
@@ -280,21 +282,41 @@ legend { font-size: 12px; color: var(--muted); margin-bottom: 6px; padding: 0; }
 
   // As the game types (Dialogue): logic in 1/60 s steps, caught up after a slow frame (FixedLoop); a space costs no time;
   // every second letter chirps at the audio clock's now, plus 2 ms (Audio.blip), the takes in turn.
-  function playGame(pitch) {
+  // As the game places them since 15 Nov (src/audio/blip_clock.ts): after the last by the game time between their letters, on
+  // a grid the clock cannot overtake; a grid far from the clock starts again at now.
+  const place = (grid, now, at) => {
+    const soonest = now + 0.002;
+    if (grid) {
+      const spaced = grid.audio + (at - grid.game);
+      if (spaced < now + 0.1 && spaced > now - 0.25) {
+        if (spaced >= soonest) return { start: spaced, grid };
+        return { start: soonest, grid: { game: grid.game, audio: grid.audio + (soonest - spaced) } };
+      }
+    }
+    return { start: soonest, grid: { game: at, audio: soonest } };
+  };
+
+  function playGame(pitch, fixed) {
     stopAll();
     const token = runToken, takes = buffers.get(pitch), cps = speed();
-    let i = 0, carry = 0, count = 0, take = 0, acc = 0, maxSteps = 0, last = 0;
+    let i = 0, carry = 0, count = 0, take = 0, acc = 0, maxSteps = 0, last = 0, game = 0, grid = null;
     const log = [], frames = [];
     const step = (dt) => {
+      const from = carry, stepStart = game;
+      let typed = 0;
+      game += dt;
       carry += cps * dt;
       while (carry >= 1 && i < LINE.length) {
         const ch = LINE[i++];
         if (ch.trim()) {
           carry -= 1;
+          typed++;
           if (count++ % 2 === 0) {
-            const t = ctx.currentTime + 0.002;
+            const now = ctx.currentTime;
+            let t = now + 0.002;
+            if (fixed) ({ start: t, grid } = place(grid, now, stepStart + Math.min(dt, Math.max(0, (typed - from) / cps))));
             chirp(takes[take++ % takes.length], t);
-            log.push({ t, now: ctx.currentTime, perf: performance.now() });
+            log.push({ t, now, perf: performance.now() });
           }
         }
       }
@@ -309,7 +331,7 @@ legend { font-size: 12px; color: var(--muted); margin-bottom: 6px; padding: 0; }
       while (acc >= 1 / 60 && n < 60) { step(1 / 60); acc -= 1 / 60; n++; }
       maxSteps = Math.max(maxSteps, n);
       if (i < LINE.length) requestAnimationFrame(frame);
-      else report({ mode: 'game', pitch, cps, log, frames, maxSteps });
+      else report({ mode: fixed ? 'fixed' : 'game', pitch, cps, log, frames, maxSteps });
     };
     requestAnimationFrame((now) => { last = now; requestAnimationFrame(frame); });
   }
@@ -358,15 +380,16 @@ legend { font-size: 12px; color: var(--muted); margin-bottom: 6px; padding: 0; }
     const gaps = times.slice(1).map((t, k) => t - times[k]);
     const stacked = gaps.filter((g) => g < 0.0005).length;
     const frames = run.frames.slice(1);
-    $('l-what').textContent = `${run.pitch} Hz, ${run.mode === 'one' ? 'one chirp' : run.mode === 'game' ? 'game timing' : 'even spacing'}, ${run.cps} a second`;
+    const name = { one: 'one chirp', game: 'old game timing', fixed: 'new game timing', even: 'even spacing' }[run.mode];
+    $('l-what').textContent = `${run.pitch} Hz, ${name}, ${run.cps} a second`;
     $('l-n').textContent = String(times.length);
-    $('l-stacked').textContent = run.mode === 'game' ? `${stacked} of ${Math.max(0, times.length - 1)} gaps` : 'none, by design';
+    $('l-stacked').textContent = run.mode === 'game' || run.mode === 'fixed' ? `${stacked} of ${Math.max(0, times.length - 1)} gaps` : 'none, by design';
     $('l-gap').textContent = gaps.length ? `${ms(Math.min(...gaps))} to ${ms(Math.max(...gaps))}, middle ${ms(median(gaps))}` : 'one chirp';
     $('l-frames').textContent = frames.length ? `middle ${median(frames).toFixed(1)} ms, longest ${Math.max(...frames).toFixed(1)} ms` : 'not used';
     $('l-steps').textContent = String(run.maxSteps);
     const doc = {
       at: new Date().toISOString(), ua: navigator.userAgent, mode: run.mode, pitch: run.pitch, cps: run.cps,
-      sampleRate: ctx.sampleRate, fellBack, baseLatency: ctx.baseLatency ?? null, outputLatency: ctx.outputLatency ?? null, ...device,
+      sampleRate: ctx.sampleRate, fellBack, baseLatency: ctx.baseLatency ?? null, ...device,
       chirps: times.length, stacked, gapsMs: gaps.map((g) => Math.round(g * 10000) / 10), framesMs: frames.map((f) => Math.round(f * 10) / 10),
       maxSteps: run.maxSteps, recording,
     };
@@ -482,7 +505,7 @@ legend { font-size: 12px; color: var(--muted); margin-bottom: 6px; padding: 0; }
     else if (b.id === 'discard') { recChunks = [[], []]; recFrames = 0; $('save').disabled = true; $('discard').disabled = true; $('rectime').textContent = '0.0 s'; status('Recording discarded.'); }
     else if (b.classList.contains('play')) {
       const pitch = Number(b.dataset.pitch), mode = b.dataset.mode;
-      if (mode === 'one') playOne(pitch); else if (mode === 'game') playGame(pitch); else playEven(pitch);
+      if (mode === 'one') playOne(pitch); else if (mode === 'game') playGame(pitch, false); else if (mode === 'fixed') playGame(pitch, true); else playEven(pitch);
     }
   });
 
