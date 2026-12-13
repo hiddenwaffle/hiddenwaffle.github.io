@@ -204,6 +204,52 @@
     }
     .go svg { width: 15px; height: 15px; }
 
+    /* Feature: one project shown large above the shelves. The section sets --accent, like a card. */
+    .feature {
+      --tile: color-mix(in oklab, var(--accent) 10%, var(--tile-base));
+      position: relative;
+      display: grid;
+      gap: 1.5rem clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+      margin-bottom: clamp(3rem, 2rem + 3vw, 4.5rem);
+      /* Room above the picture for the platform tag, until the picture moves beside the text. */
+      padding: calc(2 * var(--tag-inset) + var(--tag-height)) clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem);
+      background: radial-gradient(color-mix(in srgb, var(--accent) 11%, transparent) 1px, transparent 1px) 0 0 / 16px 16px, var(--tile);
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + 6px);
+    }
+    .feature .platform { position: absolute; top: 0; right: 0; grid-area: auto; }
+    .feature-shot {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+      border-radius: 10px;
+      box-shadow: 0 1.5rem 3rem -1.5rem color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+    .feature-body { padding-inline: clamp(.25rem, 1vw, .5rem); padding-bottom: .5rem; }
+    .feature-kind { color: var(--accent); font: .75rem/1.5 var(--mono); letter-spacing: .04em; }
+    .feature h2 { margin-top: .5rem; font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -.045em; }
+    .feature-desc { max-width: 42ch; margin-top: .875rem; color: var(--muted); font-size: 1.0625rem; line-height: 1.55; text-wrap: pretty; }
+    .feature-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+    .button {
+      display: inline-flex;
+      flex: 1 1 100%; /* full-width buttons on phones */
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      min-height: 2.75rem;
+      padding: .5rem 1.125rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: .9375rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color var(--timing), border-color var(--timing), color var(--timing);
+    }
+    .button svg { width: 15px; height: 15px; }
+    .button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
     /* Easter egg from the original 2019 page: nearly invisible until focused. */
     .pi { padding: .25rem .5rem; color: var(--pi); font: 1.375rem/1 Georgia, serif; text-decoration: none; }
     .pi:focus-visible { color: var(--yellow); }
@@ -213,11 +259,14 @@
     .card > a:focus-visible { outline-color: var(--accent); border-color: var(--accent); box-shadow: var(--glow); translate: 0 var(--lift); }
     .card > a:focus-visible .go { background: var(--accent); border-color: var(--accent); color: var(--bg); }
     .card > a:focus-visible .via { color: var(--accent); }
+    .button:focus-visible { outline-color: var(--accent); }
     @media (hover: hover) {
       .site-nav a:hover, .footer p a:hover { color: var(--yellow); }
       .card > a:hover { border-color: var(--accent); box-shadow: var(--glow); translate: 0 var(--lift); }
       .card > a:hover .go { background: var(--accent); border-color: var(--accent); color: var(--bg); }
       .card > a:hover .via { color: var(--accent); }
+      .button:hover { border-color: var(--accent); color: var(--accent); }
+      .button.primary:hover { background: color-mix(in oklab, var(--accent), #fff 25%); color: var(--bg); }
     }
 
     /* ===== Breakpoints ===== */
@@ -239,6 +288,10 @@
       }
       .card:only-child .art svg { height: 8rem; }
       .card:only-child .card-body { align-content: center; padding-inline: clamp(1.5rem, 3vw, 2.5rem); }
+      .button { flex: none; }
+    }
+    @media (min-width: 52em) {
+      .feature { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); padding-top: clamp(1rem, 3vw, 2rem); }
     }
     @media (min-width: 64em) {
       .cards { --cols: 4; }
@@ -255,7 +308,7 @@
     @media (prefers-reduced-motion: reduce) {
       :root { --lift: 0px; }
       html { scroll-behavior: auto; }
-      .card > a, .go, .via { transition: none; }
+      .card > a, .go, .via, .button { transition: none; }
     }
     @media (forced-colors: active) {
       .art .fill-tile, .art .fill-panel, .art .fill-raised { fill: Canvas; }
@@ -288,6 +341,20 @@
     <main>
       <h1>Games &amp; <span>other stuff.</span></h1>
 
+      <section class="feature" aria-labelledby="feature-title" style="--accent: #f2a0c6">
+        <img class="feature-shot" src="./articles/that80sgame/pictures/p2204.webp" width="1200" height="630" alt="The title screen: three round flag-faced characters over a glowing pink globe, beside the game’s title and a menu.">
+        <div class="feature-body">
+          <p class="feature-kind">JRPG</p>
+          <h2 id="feature-title">That ’80s Game</h2>
+          <p class="feature-desc">Escape the arcade and see the world. A game jam JRPG created in 2003, remastered in 2026.</p>
+          <div class="feature-actions">
+            <a class="button primary" href="./that80sgame/">Play the game <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
+            <a class="button" href="./articles/that80sgame/">Read the making-of <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a>
+          </div>
+        </div>
+        <p class="platform phone">Desktop + mobile</p>
+      </section>
+
       <!--
         To add a project, copy one <li class="card"> block and change its --accent,
         href, art, title, kind, description and platform tag. In the art, shapes with
@@ -303,40 +370,6 @@
       <section class="shelf" aria-labelledby="games">
         <h2 id="games">Games</h2>
         <ul class="cards" role="list">
-          <li class="card" style="--accent: #f2a0c6">
-            <a href="./that80sgame/">
-              <div class="art" aria-hidden="true">
-                <svg viewBox="0 0 244 166" fill="none">
-                  <circle class="fill-panel" cx="122" cy="83" r="66" stroke="currentColor" stroke-width="2"/>
-                  <g stroke="currentColor" stroke-opacity=".35" stroke-width="1.5">
-                    <ellipse cx="122" cy="83" rx="27" ry="66"/><ellipse cx="122" cy="83" rx="52" ry="66"/>
-                    <path d="M122 17v132M64 51h116M56 83h132M64 115h116"/>
-                  </g>
-                  <g fill="currentColor" fill-opacity=".6">
-                    <rect x="86" y="44" width="4" height="4"/><rect x="142" y="60" width="4" height="4"/>
-                    <rect x="102" y="128" width="4" height="4"/><rect x="160" y="108" width="4" height="4"/>
-                    <rect x="78" y="74" width="4" height="4"/>
-                  </g>
-                  <g class="stroke-tile" fill="currentColor" stroke-width="3">
-                    <circle cx="94" cy="100" r="12"/><circle cx="122" cy="93" r="12"/><circle cx="150" cy="86" r="12"/>
-                  </g>
-                  <g class="fill-tile">
-                    <circle cx="97" cy="97" r="2.5"/><circle cx="103" cy="97" r="2.5"/>
-                    <circle cx="125" cy="90" r="2.5"/><circle cx="131" cy="90" r="2.5"/>
-                    <circle cx="153" cy="83" r="2.5"/><circle cx="159" cy="83" r="2.5"/>
-                  </g>
-                  <path d="M39 30v10m-5-5h10m158 94v10m-5-5h10" stroke="currentColor" stroke-width="2"/>
-                </svg>
-              </div>
-              <div class="card-body">
-                <h3>That ’80s Game</h3>
-                <p class="kind">RPG</p>
-                <p class="desc">Escape the arcade and fight in the Cold War</p>
-                <span class="go" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></span>
-              </div>
-              <p class="platform phone">Desktop + mobile</p>
-            </a>
-          </li>
           <li class="card" style="--accent: #efc66c">
             <a href="./matching/">
               <div class="art" aria-hidden="true">
